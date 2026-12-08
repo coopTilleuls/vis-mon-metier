@@ -13,40 +13,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3.5.2
-
-    - name: Build/Push
-      uses: coopTilleuls/action-docker-build-push@v10
-      with:
-        IMAGE_NAME: pays-de-blain-vis-mon-metier
-        BUILD_CONTEXT: .
-        BUILD_TARGET: frankenphp_prod
-        REGISTRY_JSON_KEY: ${{ secrets.GITHUB_TOKEN }}
-        IMAGE_REPOSITORY: ghcr.io/cooptilleuls
-        SKIP_CHECKOUT: "true"
-        # Deactivate Trivy
-        SECURITY_SCAN: "false"
-    # - name: Build/Push
-    #   uses: coopTilleuls/action-docker-build-push@v10
-    #   with:
-    #     IMAGE_NAME: postgres17-awscli
-    #     BUILD_CONTEXT: SRE
-    #     REGISTRY_JSON_KEY: ${{ secrets.GITHUB_TOKEN }}
-    #     IMAGE_REPOSITORY: ghcr.io/cooptilleuls
-    #     SKIP_CHECKOUT: "true"
-    #     # Deactivate Trivy
-    #     SECURITY_SCAN: "false"
-  # Push miroir vers le registry Scaleway, en plus du push ghcr.io ci-dessus, le temps des tests de
-  # bascule vers le cluster Scaleway. Le flavor prefix (prod-/nonprod-) est indispensable : l'ArgoCD
-  # Image Updater de l'Application permanente (opentofu-scaleway-infra-mut/2_environments/
-  # 3_k8s_objects/argocd_sites.tf, allowTags = "regexp:^${terraform.workspace}-") ne suit que les
-  # tags "prod-sha-xxxxxxx"/"nonprod-sha-xxxxxxx". Le futur ApplicationSet PR (argocd_pr_sites.tf,
-  # pas encore activé pour ce site) attend lui un tag exact "sha-xxxxxxx" sans prefix -- à adapter
-  # le jour de son activation.
-  build-push-php-scaleway:
-    runs-on: ubuntu-latest
-
-    steps:
     - uses: actions/checkout@v7
 
     - name: Set up Docker Buildx
