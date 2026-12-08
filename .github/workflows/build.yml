@@ -35,6 +35,7 @@ jobs:
           prefix=${{ github.ref_name == 'main' && 'prod-' || 'nonprod-' }},onlatest=true
 
     - name: Build/Push
+      id: build
       uses: docker/build-push-action@v6
       with:
         context: .
@@ -46,3 +47,24 @@ jobs:
           type=gha,scope=refs/heads/main
         cache-to: |
           type=gha,scope=${{ github.ref }},mode=max
+
+    - name: Summary
+      env:
+        TAGS: ${{ steps.meta.outputs.tags }}
+        DIGEST: ${{ steps.build.outputs.digest }}
+        TARGET: frankenphp_prod
+      run: |
+        {
+          echo "## Images construites"
+          echo
+          echo "| Image | Tag |"
+          echo "| --- | --- |"
+          while IFS= read -r ref; do
+            [ -z "$ref" ] && continue
+            echo "| \`${ref%:*}\` | \`${ref##*:}\` |"
+          done <<< "$TAGS"
+          echo
+          echo "- **Target** : \`$TARGET\`"
+          echo "- **Digest** : \`$DIGEST\`"
+          echo "- **Commit** : \`$GITHUB_SHA\` (\`$GITHUB_REF_NAME\`)"
+        } >> "$GITHUB_STEP_SUMMARY"
